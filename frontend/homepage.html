@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upload & Notice Board</title>
+
+<style>
+/* Reset and base styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* Page layout */
+body {
+  background: linear-gradient(135deg, #e0f7fa, #ffffff);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 50px 10px;
+}
+
+/* Container */
+.container {
+  background: #fff;
+  width: 100%;
+  max-width: 500px;
+  padding: 45px 40px;
+  border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+
+/* Headings */
+h2 {
+  text-align: center;
+  margin-bottom: 35px;
+  color: #00416A;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* Labels */
+label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Input fields */
+input[type="file"],
+textarea,
+input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  background: #f9fafb;
+  font-size: 15px;
+}
+
+/* Textarea adjustments */
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* Buttons */
+button {
+  width: 100%;
+  padding: 15px;
+  background: #0077b6;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+button:hover {
+  background: #005f8a;
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+  .container {
+    padding: 30px 25px;
+  }
+  h2 {
+    font-size: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Upload File & Notice Board</h2>
+
+    <!-- File and notice upload form -->
+    <form action="../backend/upload_file.php" method="POST" enctype="multipart/form-data">
+      
+      <!-- Upload Excel/CSV -->
+      <label for="file">Upload Excel/CSV File</label>
+      <input type="file" id="file" name="file" accept=".csv, .xlsx, .xls">
+
+      <!-- Write a notice -->
+      <label for="notice">Write a Notice</label>
+      <textarea id="notice" name="notice" placeholder="Type your information here..." required></textarea>
+
+      <!-- Send to specific register numbers -->
+      <label for="regnos">Send To (RegNo, comma-separated or leave blank for public post)</label>
+      <input type="text" id="regnos" name="regnos" placeholder="e.g. 810723243020,810723243035">
+
+      <!-- Submit button -->
+      <button type="submit">Post / Upload</button>
+    </form>
+  </div>
+</body>
+</html>

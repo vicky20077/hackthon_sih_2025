@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Dashboard - Account Office Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0; font-family:'Segoe UI', sans-serif; background:linear-gradient(135deg,#00416A,#E4E5E6); color:#fff; display:flex; flex-direction:column; align-items:center; padding:40px 20px;}
+.container{background:rgba(255,255,255,0.1); padding:30px; border-radius:16px; max-width:600px; width:100%; box-shadow:0 10px 25px rgba(0,0,0,0.3); text-align:center;}
+h2{margin-bottom:20px;}
+#student-info{background:rgba(255,255,255,0.05); padding:15px; border-radius:10px; margin-bottom:20px; font-size:15px; color:#000; max-height:300px; overflow-y:auto;}
+input[type="text"]{width:48%; padding:10px; font-size:16px; border:none; border-radius:8px; margin:5px 1%;}
+button{padding:12px 25px; font-size:16px; background-color:#fff; color:#00416A; border:none; border-radius:8px; font-weight:bold; cursor:pointer; transition:0.3s;}
+button:hover{background-color:#00416A; color:#fff; border:1px solid #fff;}
+.clear-btn{margin-top:10px; background:#dc3545; color:white;}
+.clear-btn:hover{background:#b52a37;}
+.back-link{margin-top:20px;}
+.back-link a{color:#ddd; text-decoration:none;}
+.back-link a:hover{text-decoration:underline;}
+.user-msg{color:#007BFF; margin:5px 0;}
+.bot-msg{color:#28a745; margin:5px 0;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Welcome, Student</h2>
+
+<div id="student-info">
+<!-- Chat messages appear here -->
+</div>
+
+<input type="text" id="reg_no" placeholder="Enter Register Number" />
+<input type="text" id="query" placeholder="E.g. What is my scholarship amount?" />
+<br>
+<button onclick="askAI()">Ask AI</button>
+<button class="clear-btn" onclick="clearChat()">Clear Chat</button>
+
+<div class="back-link">
+<a href="index.html">← Back to Home</a>
+</div>
+</div>
+
+<script>
+function addMessage(sender, msg){
+    const chat = document.getElementById("student-info");
+    const div = document.createElement("div");
+    div.className = sender==="user"?"user-msg":"bot-msg";
+    div.innerText = msg;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function askAI(){
+    const reg_no = document.getElementById("reg_no").value.trim();
+    const query = document.getElementById("query").value.trim();
+    if(!reg_no){ alert("Enter your register number first."); return; }
+    if(!query){ alert("Enter a question."); return; }
+
+    addMessage("user", `Query: ${query}`);
+
+    fetch("http://127.0.0.1:5000/ask", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ reg_no: reg_no, query: query })
+    })
+    .then(res=>res.json())
+    .then(data=>addMessage("bot", data.answer))
+    .catch(()=>addMessage("bot", "Error fetching data from server."));
+}
+
+function clearChat(){
+    document.getElementById("student-info").innerHTML="";
+}
+</script>
+</body>
+</html>
