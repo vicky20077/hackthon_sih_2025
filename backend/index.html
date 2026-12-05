@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Account Office Portal</title>
+<style>
+/* ======= Global Styles ======= */
+* {
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #1e4d6b, #a8c0d6);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+}
+
+/* ======= Containers ======= */
+.container {
+  background-color: rgba(255,255,255,0.15);
+  padding: 40px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  width: 400px;
+  display: none;
+}
+.container.active {
+  display: block;
+}
+
+/* ======= Buttons & Inputs ======= */
+input, textarea, select, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 8px;
+}
+input[type="submit"], button {
+  background-color: #fff;
+  color: #013a63;
+  font-weight: bold;
+  cursor: pointer;
+}
+input[type="submit"]:hover, button:hover {
+  background-color: #d9eaf7;
+}
+textarea {
+  resize: none;
+  height: 80px;
+}
+
+/* ======= Notice Board ======= */
+.notice {
+  background: rgba(255,255,255,0.2);
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 8px;
+}
+
+/* ======= Links ======= */
+a {
+  color: #fff;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== HOME PAGE ===================== -->
+<div class="container active" id="homePage">
+  <h2>College Account Office Portal</h2>
+  <button onclick="showPage('staffLogin')">Staff Login</button>
+  <button onclick="showPage('studentLogin')">Student Login</button>
+  <p>© 2025 Department of AI & Data Science</p>
+</div>
+
+<!-- ===================== STAFF LOGIN ===================== -->
+<div class="container" id="staffLogin">
+  <h2>Staff Login</h2>
+  <input type="text" id="staffUser" placeholder="Staff Username">
+  <input type="password" id="staffPass" placeholder="Password">
+  <button onclick="staffLogin()">Login</button>
+  <a href="#" onclick="showPage('homePage')">← Back to Home</a>
+</div>
+
+<!-- ===================== STUDENT LOGIN ===================== -->
+<div class="container" id="studentLogin">
+  <h2>Student Login</h2>
+  <input type="text" id="studentReg" placeholder="Register Number">
+  <input type="password" id="studentPass" placeholder="Password">
+  <button onclick="studentLogin()">Login</button>
+  <a href="#" onclick="showPage('homePage')">← Back to Home</a>
+</div>
+
+<!-- ===================== STAFF DASHBOARD ===================== -->
+<div class="container" id="staffDashboard">
+  <h2>Staff Dashboard</h2>
+  <h4>Post a Notice</h4>
+  <textarea id="noticeText" placeholder="Type your notice here..."></textarea>
+  <input type="text" id="noticeFor" placeholder="Recipients (regno, comma-separated or 'all')">
+  <button onclick="postNotice()">Post Notice</button>
+  <h4>All Notices</h4>
+  <div id="allNotices"></div>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<!-- ===================== STUDENT DASHBOARD ===================== -->
+<div class="container" id="studentDashboard">
+  <h2>Student Dashboard</h2>
+  <p><b>Register No:</b> <span id="studReg"></span></p>
+  <p><b>Name:</b> <span id="studName"></span></p>
+  <p><b>Fee Status:</b> <span id="studFee"></span></p>
+  <p><b>Scholarship:</b> <span id="studScholar"></span></p>
+  <p><b>Attendance:</b> <span id="studAttend"></span>%</p>
+  <hr>
+  <h3>Notice Board</h3>
+  <div id="studentNotices"></div>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+// ===================== DEFAULT DATA =====================
+const staffAccount = { username: "admin.care", password: "admin123" };
+
+const defaultStudents = [
+  { regno: "810723243035", name: "Harish J", fee: "Paid", scholarship: "Yes", attendance: 95, password: "harish123" },
+  { regno: "810723243020", name: "Anitha P", fee: "Unpaid", scholarship: "No", attendance: 88, password: "anitha123" },
+];
+
+// ===================== INITIAL SETUP =====================
+if (!localStorage.getItem("students")) {
+  localStorage.setItem("students", JSON.stringify(defaultStudents));
+}
+if (!localStorage.getItem("notices")) {
+  localStorage.setItem("notices", JSON.stringify([]));
+}
+
+// ===================== PAGE CONTROL =====================
+function showPage(pageId) {
+  document.querySelectorAll(".container").forEach(c => c.classList.remove("active"));
+  document.getElementById(pageId).classList.add("active");
+}
+
+// ===================== STAFF LOGIN =====================
+function staffLogin() {
+  const user = document.getElementById("staffUser").value.trim();
+  const pass = document.getElementById("staffPass").value.trim();
+  if (user === staffAccount.username && pass === staffAccount.password) {
+    showPage("staffDashboard");
+    renderNotices();
+  } else {
+    alert("Invalid staff login!");
+  }
+}
+
+// ===================== STUDENT LOGIN =====================
+function studentLogin() {
+  const reg = document.getElementById("studentReg").value.trim();
+  const pass = document.getElementById("studentPass").value.trim();
+  const students = JSON.parse(localStorage.getItem("students"));
+  const student = students.find(s => s.regno === reg && s.password === pass);
+  if (student) {
+    localStorage.setItem("loggedStudent", JSON.stringify(student));
+    showStudentDashboard();
+  } else {
+    alert("Invalid Register Number or Password!");
+  }
+}
+
+// ===================== STAFF FUNCTIONS =====================
+function postNotice() {
+  const msg = document.getElementById("noticeText").value.trim();
+  const rec = document.getElementById("noticeFor").value.trim() || "all";
+  if (msg === "") return alert("Please enter a notice!");
+
+  let notices = JSON.parse(localStorage.getItem("notices"));
+  notices.push({ message: msg, recipients: rec, date: new Date().toLocaleString() });
+  localStorage.setItem("notices", JSON.stringify(notices));
+
+  document.getElementById("noticeText").value = "";
+  document.getElementById("noticeFor").value = "";
+  renderNotices();
+}
+
+function renderNotices() {
+  const container = document.getElementById("allNotices");
+  const notices = JSON.parse(localStorage.getItem("notices"));
+  container.innerHTML = "";
+  if (notices.length === 0) {
+    container.innerHTML = "<p>No notices yet.</p>";
+  } else {
+    notices.forEach((n, i) => {
+      container.innerHTML += `<div class="notice"><b>${i+1}.</b> ${n.message}<br><small>To: ${n.recipients} | ${n.date}</small></div>`;
+    });
+  }
+}
+
+// ===================== STUDENT DASHBOARD =====================
+function showStudentDashboard() {
+  const s = JSON.parse(localStorage.getItem("loggedStudent"));
+  if (!s) return showPage("studentLogin");
+
+  document.getElementById("studReg").textContent = s.regno;
+  document.getElementById("studName").textContent = s.name;
+  document.getElementById("studFee").textContent = s.fee;
+  document.getElementById("studScholar").textContent = s.scholarship;
+  document.getElementById("studAttend").textContent = s.attendance;
+
+  const notices = JSON.parse(localStorage.getItem("notices"));
+  const relevant = notices.filter(n => n.recipients === "all" || n.recipients.includes(s.regno));
+  const ndiv = document.getElementById("studentNotices");
+
+  if (relevant.length === 0) {
+    ndiv.innerHTML = "<p>No notices for you.</p>";
+  } else {
+    ndiv.innerHTML = "";
+    relevant.forEach(n => {
+      ndiv.innerHTML += `<div class="notice">${n.message}<br><small>${n.date}</small></div>`;
+    });
+  }
+
+  showPage("studentDashboard");
+}
+
+// ===================== LOGOUT =====================
+function logout() {
+  localStorage.removeItem("loggedStudent");
+  showPage("homePage");
+}
+</script>
+
+</body>
+</html>

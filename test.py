@@ -6,7 +6,6 @@ import pandas as pd
 app = Flask(__name__)
 CORS(app)
 
-# Correct path to uploads folder
 BASE_DIR = "C:/xampp/htdocs/college_account_portal/uploads"
 CSV_FILE = os.path.join(BASE_DIR, "student.csv")
 

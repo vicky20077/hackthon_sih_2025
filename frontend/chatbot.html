@@ -1,3 +1,4 @@
+<!-- chatbot.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,86 +6,22 @@
 <title>Scholarship Help Assistant</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
-body {
-    margin:0;
-    padding:0;
-    font-family: 'Segoe UI', sans-serif;
-    background:#f0f2f5;
-}
-.chat-container {
-    max-width:600px;
-    margin:40px auto;
-    background:#fff;
-    border-radius:10px;
-    box-shadow:0 0 10px rgba(0,0,0,0.1);
-    display:flex;
-    flex-direction:column;
-    height:80vh;
-}
-.chat-header {
-    background:#00416A;
-    color:white;
-    padding:20px;
-    border-top-left-radius:10px;
-    border-top-right-radius:10px;
-    font-size:20px;
-    text-align:center;
-}
-.chat-box {
-    flex:1;
-    overflow-y:auto;
-    padding:20px;
-}
-.message {
-    max-width:80%;
-    padding:10px 15px;
-    margin:10px 0;
-    border-radius:20px;
-    line-height:1.4;
-    display:inline-block;
-    clear:both;
-}
-.user-message {
-    background-color:#dcf8c6;
-    float:right;
-    text-align:right;
-}
-.bot-message {
-    background-color:#e3e3ff;
-    float:left;
-    text-align:left;
-}
-.input-container {
-    display:flex;
-    border-top:1px solid #ddd;
-}
-#userInput {
-    flex:1;
-    padding:15px;
-    font-size:16px;
-    border:none;
-    border-bottom-left-radius:10px;
-}
-#sendBtn {
-    background:#00416A;
-    color:white;
-    border:none;
-    padding:0 20px;
-    cursor:pointer;
-    font-size:16px;
-    border-bottom-right-radius:10px;
-}
-.loading {
-    font-style:italic;
-    opacity:0.7;
-}
-@media (max-width:600px){
-    .chat-container{
-        height:100vh;
-        border-radius:0;
-        margin:0;
-    }
-}
+body { margin:0; padding:0; font-family: 'Segoe UI', sans-serif; background:#f0f2f5; }
+.chat-container { max-width:720px; margin:24px auto; background:#fff; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); display:flex; flex-direction:column; height:82vh; }
+.chat-header { background:#00416A; color:white; padding:16px; border-top-left-radius:10px; border-top-right-radius:10px; font-size:20px; text-align:center; }
+.chat-box { flex:1; overflow-y:auto; padding:18px; }
+.message { max-width:80%; padding:10px 15px; margin:10px 0; border-radius:20px; line-height:1.4; display:inline-block; clear:both; word-wrap:break-word; }
+.user-message { background-color:#dcf8c6; float:right; text-align:right; }
+.bot-message { background-color:#e3e3ff; float:left; text-align:left; }
+.input-container { display:flex; border-top:1px solid #ddd; align-items:center; padding:8px; gap:8px; }
+#userInput { flex:1; padding:12px; font-size:16px; border:none; border-radius:8px; }
+#sendBtn { background:#00416A; color:white; border:none; padding:10px 16px; cursor:pointer; font-size:16px; border-radius:8px; }
+#uploadBtn { background:#0077b6; color:white; border:none; padding:10px 12px; cursor:pointer; font-size:14px; border-radius:8px; }
+#fileInput { display:none; }
+.small { font-size:12px; opacity:0.8; margin-top:4px; display:block; }
+.loading { font-style:italic; opacity:0.7; }
+.step-box { display:block; margin:8px 0; padding:10px; border-radius:8px; background:#fff7e6; border:1px solid #ffdcae; }
+@media (max-width:600px){ .chat-container{ height:100vh; border-radius:0; margin:0; } }
 </style>
 </head>
 <body>
@@ -92,8 +29,16 @@ body {
 <div class="chat-container">
     <div class="chat-header">🎓 Scholarship Assistant Bot</div>
     <div class="chat-box" id="chatbox">
-        <div class="message bot-message">👋 Hello! Ask me how to fill any field in your scholarship form.</div>
+        <div class="message bot-message">👋 Hello! Ask me how to fill any field in your scholarship form. You can also upload a photo of the form and I'll analyze it step-by-step.</div>
     </div>
+
+    <div style="padding:8px 12px; display:flex; gap:8px; align-items:center;">
+        <button id="uploadBtn">📤 Upload Form Photo</button>
+        <input type="file" id="fileInput" accept="image/*,application/pdf">
+        <div style="flex:1"></div>
+        <div style="font-size:13px; color:#555;">Tip: use a clear, well-lit photo</div>
+    </div>
+
     <div class="input-container">
         <input type="text" id="userInput" placeholder="Type your question..." autocomplete="off">
         <button id="sendBtn">Send</button>
@@ -104,6 +49,8 @@ body {
 const input = document.getElementById('userInput');
 const sendBtn = document.getElementById('sendBtn');
 const chatbox = document.getElementById('chatbox');
+const fileInput = document.getElementById('fileInput');
+const uploadBtn = document.getElementById('uploadBtn');
 
 function addMessage(text,className){
     const msg = document.createElement('div');
@@ -113,11 +60,19 @@ function addMessage(text,className){
     chatbox.scrollTop = chatbox.scrollHeight;
 }
 
+function addHTMLMessage(html,className){
+    const wrapper = document.createElement('div');
+    wrapper.className = `message ${className}`;
+    wrapper.innerHTML = html;
+    chatbox.appendChild(wrapper);
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+
 function botTyping(){
     const typing = document.createElement('div');
     typing.className='message bot-message loading';
     typing.id='loading';
-    typing.textContent="Typing...";
+    typing.textContent="Analyzing...";
     chatbox.appendChild(typing);
     chatbox.scrollTop = chatbox.scrollHeight;
 }
@@ -155,6 +110,69 @@ sendBtn.addEventListener('click',sendMessage);
 input.addEventListener('keypress',function(e){
     if(e.key==='Enter') sendMessage();
 });
+
+/* Upload handling */
+uploadBtn.addEventListener('click', ()=> fileInput.click());
+
+fileInput.addEventListener('change', function(){
+    const file = this.files[0];
+    if(!file) return;
+
+    // show preview message
+    addMessage(file.name,'user-message');
+    botTyping();
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    fetch('http://127.0.0.1:5001/upload', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        removeBotTyping();
+
+        if(data.error){
+            addMessage("⚠️ Upload/analysis error: " + data.error,'bot-message');
+            if(data.details) addMessage(data.details,'bot-message');
+            return;
+        }
+
+        // show raw OCR text (collapsed style)
+        if(data.text){
+            addHTMLMessage(`<strong>🔎 Detected text (OCR):</strong><pre style="white-space:pre-wrap; margin:6px 0; font-size:13px;">${escapeHtml(data.text).slice(0,1000)}</pre>`,'bot-message');
+        }
+
+        if(data.analysis && data.analysis.length){
+            addHTMLMessage(`<strong>✅ Form fields detected — step-by-step guidance:</strong>`,'bot-message');
+
+            // display each matched field as a step
+            data.analysis.forEach((item, idx) => {
+                const html = `<div class="step-box"><strong>Step ${idx+1} — ${escapeHtml(item.field)}</strong><div style="margin-top:6px;">${escapeHtml(item.advice)}</div></div>`;
+                addHTMLMessage(html,'bot-message');
+            });
+        } else {
+            let msg = data.message || "No fields detected. Try a clearer photo or scan (straight, high resolution).";
+            addMessage(msg,'bot-message');
+        }
+    })
+    .catch(err=>{
+        removeBotTyping();
+        addMessage("⚠️ Server error during upload. Make sure Flask is running and accepts uploads.","bot-message");
+        console.error(err);
+    })
+    .finally(()=> { fileInput.value = ''; });
+});
+
+/* small helper to avoid HTML injection in OCR text */
+function escapeHtml(text){
+    if(!text) return '';
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
 </script>
 
 </body>

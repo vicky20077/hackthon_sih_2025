@@ -1,4 +1,4 @@
 RegNo,Name,Password,FeeStatus,Scholarship,Attendance
-810723243020,Deepakraj p,Care@1234,paid,yes,nan
-810723243035,Harish j,Care@1235,paid,yes,nan
-810724114018,Raju s,Care@1236,paid,yes,nan
+810723243020,Deepakraj p,Care@1234,paid,BC,98%
+810723243035,Harish j,Care@1234,paid,SC,100%
+810724114018,Raju s,Care@1234,paid,BC,85%
